@@ -589,7 +589,7 @@
       ],
       "actor": "ChatGPT for repository owner",
       "rollback": "Revert CI and reporting changes in a reviewed PR.",
-      "related_prs": [],
+      "related_prs": [97],
       "related_issues": [],
       "evidence": []
     }
