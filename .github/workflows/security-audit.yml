@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - run: python -m pip install semgrep==1.140.0
+      - run: python -m pip install semgrep==1.187.0
       - name: Scan application, maintenance tools and gateway
         run: |
           semgrep scan --strict --metrics=off --config=p/security-audit --json-output=source.json app.py version.py winnat_ui tools services/bug-gateway/src
