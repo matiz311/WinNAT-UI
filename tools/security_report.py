@@ -13,9 +13,11 @@ def summarize(kind, data):
         results = data["results"]
         counts = Counter(item["extra"]["severity"] for item in results)
         levels = ", ".join(f"{key}: {value}" for key, value in sorted(counts.items()))
-        return f"Semgrep (Python e JavaScript): {len(results)} segnalazioni" + (
+        rules = Counter(item["check_id"] for item in results)
+        summary = f"Semgrep (Python e JavaScript): {len(results)} segnalazioni" + (
             f" ({levels})." if levels else "."
         )
+        return summary + "".join(f"\n  - `{key}` ({n})" for key, n in sorted(rules.items()))
     packages = data["dependencies"]
     if not packages or any("skip_reason" in package for package in packages):
         raise ValueError("Empty or incomplete package inventory")
@@ -25,7 +27,7 @@ def summarize(kind, data):
             ids = sorted(set([vuln["id"], *vuln.get("aliases", [])]))
             fixes = ", ".join(vuln["fix_versions"]) or "non indicata"
             findings.append(f'{package["name"]} {package["version"]} — {", ".join(ids)} (fix: {fixes})')
-    return (f"Dipendenze della build Windows: {len(packages)} pacchetti, "
+    return (f"Dipendenze risolte per la build Windows: {len(packages)} pacchetti, "
             f"{len(findings)} advisory." + "".join(f"\n  - {item}" for item in findings))
 
 

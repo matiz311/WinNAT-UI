@@ -37,11 +37,11 @@ jobs:
           python-version: '3.12'
       - name: Resolve Windows packaging dependencies in isolation
         run: |
-          python -m venv build-env
+          python -m pip install --dry-run --ignore-installed --report resolved.json -r requirements-build.txt
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          ./build-env/Scripts/python -m pip install -r requirements-build.txt
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          ./build-env/Scripts/python -m pip list --format=freeze > inventory.txt
+          $packages = (Get-Content resolved.json -Raw | ConvertFrom-Json).install
+          if (!$packages) { throw 'Empty Windows build dependency graph' }
+          $packages | ForEach-Object { "$($_.metadata.name)==$($_.metadata.version)" } | Set-Content inventory.txt
       - run: python -m pip install pip-audit==2.9.0
       - name: Audit resolved versions including transitive dependencies
         run: |
