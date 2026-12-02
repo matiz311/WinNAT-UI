@@ -564,12 +564,12 @@
     {
       "id": "MAINT-20261202-001",
       "type": "routine",
-      "status": "planned",
+      "status": "completed",
       "registered_at": "2026-12-02T22:33:10Z",
       "planned_start_at": null,
       "planned_end_at": null,
-      "started_at": null,
-      "ended_at": null,
+      "started_at": "2026-12-02T22:35:51Z",
+      "ended_at": "2026-12-02T22:41:48Z",
       "components": [
         "github-actions",
         "github-releases"
@@ -589,9 +589,29 @@
       ],
       "actor": "ChatGPT for repository owner",
       "rollback": "Revert CI and reporting changes in a reviewed PR.",
-      "related_prs": [97],
+      "related_prs": [
+        97
+      ],
       "related_issues": [],
-      "evidence": []
+      "evidence": [
+        "https://github.com/matiz311/WinNAT-UI/pull/97",
+        "https://github.com/matiz311/WinNAT-UI/actions/runs/46987067939"
+      ],
+      "executed_steps": [
+        "Added scheduled source and dependency scans and publication summaries on the PR branch.",
+        "Validated snapshot preservation through two release-note synchronizations.",
+        "Validated 23 source files and the seven-package Windows build dependency graph on the candidate."
+      ],
+      "commits": [
+        "5512b92069ab5a52ac425c366e5469473809d748",
+        "86188867a0a9748fd169d9aba3d0292628828890",
+        "c26de8931cd9eaa89bdd59843a93363084537503"
+      ],
+      "observed_errors": [
+        "First Semgrep version incompatible with a transitive Python dependency; updated scanner.",
+        "Initial isolated inventory included bootstrap pip; restricted audit to the resolved build dependency graph."
+      ],
+      "outcome": "Implementation and scanner validation completed on the PR branch. Six Semgrep warnings for review and zero advisories in seven resolved build packages. Integration and subsequent main build tracked in PR #97; no tag or release created."
     }
   ]
 }
