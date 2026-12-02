@@ -17,7 +17,11 @@ permissions:
   contents: read
 
 jobs:
+  security:
+    uses: ./.github/workflows/security-audit.yml
   build:
+    needs: security
+    if: ${{ !cancelled() }}
     runs-on: windows-latest
     permissions:
       contents: write
@@ -29,7 +33,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install PyInstaller
-        run: python -m pip install pyinstaller==6.22.3
+        run: python -m pip install -r requirements-build.txt
       - name: Verify build tools
         run: |
           python --version
@@ -312,6 +316,13 @@ jobs:
             "allowed=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
             Write-Host "::notice::MINOR/MAJOR richiede riepilogo e approvazione tramite workflow_dispatch. Build artifact disponibile."
           }
+      - name: Retrieve security summaries for this release
+        if: steps.release_gate.outputs.allowed == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          pattern: security-*-${{ github.run_attempt }}
+          path: security-results
+          merge-multiple: true
       - name: Publish public GitHub release
         if: github.ref == 'refs/heads/main' && steps.release_gate.outputs.allowed == 'true'
         shell: pwsh
@@ -352,6 +363,13 @@ jobs:
           When approved and signing is activated, the required attribution will be: "Free code signing provided by SignPath.io, certificate by SignPath Foundation".
           '@
           $releaseNotes = $changes + "`n" + ($footer -replace '(?m)^          ', '')
+          $security = @("### Verifica di sicurezza", "", "Commit $env:GITHUB_SHA — [esecuzione GitHub Actions](https://github.com/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID).")
+          foreach ($kind in 'source','deps') {
+            $report = "security-results/$kind.md"
+            if (Test-Path $report) { $security += "- " + (Get-Content $report -Raw).Trim() }
+            else { $security += "- ${kind}: verifica incompleta, risultato non disponibile." }
+          }
+          $releaseNotes += "`n`n" + ($security -join "`n")
           $notesFile = Join-Path $env:RUNNER_TEMP 'release-notes.md'
           Set-Content -Path $notesFile -Value $releaseNotes -Encoding utf8
           gh release create $tag $zip --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "WinNAT UI $tag" --notes-file $notesFile --latest

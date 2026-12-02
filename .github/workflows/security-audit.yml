@@ -1,0 +1,60 @@
+name: Security audit
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install semgrep==1.140.0
+      - name: Scan application, maintenance tools and gateway
+        run: |
+          semgrep scan --strict --metrics=off --config=p/security-audit --json-output=source.json app.py version.py winnat_ui tools services/bug-gateway/src
+          python tools/security_report.py source source.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: security-source-${{ github.run_attempt }}
+          path: |
+            source.json
+            source.md
+          if-no-files-found: error
+  dependencies:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Resolve Windows packaging dependencies in isolation
+        run: |
+          python -m venv build-env
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./build-env/Scripts/python -m pip install -r requirements-build.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./build-env/Scripts/python -m pip list --format=freeze > inventory.txt
+      - run: python -m pip install pip-audit==2.9.0
+      - name: Audit resolved versions including transitive dependencies
+        run: |
+          pip-audit -r inventory.txt --no-deps --disable-pip --aliases on --format json --output deps.json
+          $status = $LASTEXITCODE
+          if ($status -notin 0,1) { exit $status }
+          python tools/security_report.py deps deps.json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ($status -eq 1 -and !(Select-String -Path deps.md -Pattern '^  - ')) { throw 'Incomplete audit' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: security-deps-${{ github.run_attempt }}
+          path: |
+            deps.json
+            deps.md
+          if-no-files-found: error
