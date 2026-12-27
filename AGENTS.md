@@ -4,7 +4,7 @@ This file governs AI contributions to this repository. It applies to **Claude**,
 
 ## External resources
 
-**Mandatory for every AI agent and every chat, however it is configured.** Before starting, read [docs/RISORSE_ESTERNE.md](docs/RISORSE_ESTERNE.md) and use its reference resources. For every request, record there, in the same PR or commit, the external tools and public repositories you used, including those enabled by your own configuration (personal instructions, memory, skills, plugins, connectors, MCP servers). If you used none, say so. If you cannot write to the repository, give the same row in your chat reply.
+**Mandatory for every AI agent and every chat, however it is configured.** Before starting, read [docs/RISORSE_ESTERNE.md](docs/RISORSE_ESTERNE.md) and use its reference resources. For every request, add a file in `docs/risorse-esterne/`, in the same PR or commit, listing the external tools and public repositories you used, including those enabled by your own configuration (personal instructions, memory, skills, plugins, connectors, MCP servers). If you used none, say so. If you cannot write to the repository, give the same details in your chat reply.
 
 ## Ownership and permissions
 
